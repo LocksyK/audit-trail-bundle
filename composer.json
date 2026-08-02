@@ -1,0 +1,55 @@
+{
+    "name": "locksyk/audit-trail-bundle",
+    "description": "Append-only audit trails over Doctrine flushes: the bundle owns changeset normalization, sensitive-field skipping and the guarded write; your application owns the entities, actors and verbs.",
+    "type": "symfony-bundle",
+    "license": "GPL-2.0-only",
+    "keywords": [
+        "symfony",
+        "bundle",
+        "doctrine",
+        "audit",
+        "audit-trail",
+        "history",
+        "append-only"
+    ],
+    "authors": [
+        {
+            "name": "Kris Shannon",
+            "email": "kris@shannon.id.au"
+        }
+    ],
+    "homepage": "https://github.com/LocksyK/audit-trail-bundle",
+    "support": {
+        "issues": "https://github.com/LocksyK/audit-trail-bundle/issues",
+        "source": "https://github.com/LocksyK/audit-trail-bundle"
+    },
+    "require": {
+        "php": ">=8.4",
+        "doctrine/orm": "^3.0",
+        "symfony/config": "^7.0 || ^8.0",
+        "symfony/dependency-injection": "^7.0 || ^8.0",
+        "symfony/http-kernel": "^7.0 || ^8.0"
+    },
+    "require-dev": {
+        "doctrine/dbal": "^4.0",
+        "phpunit/phpunit": "^13.0",
+        "symfony/cache": "^7.0 || ^8.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "LocksyK\\AuditTrailBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "LocksyK\\AuditTrailBundle\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable"
+}
