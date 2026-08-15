@@ -15,10 +15,10 @@ declare(strict_types=1);
 namespace LocksyK\AuditTrailBundle\Tests\Fixtures;
 
 use Doctrine\ORM\Mapping as ORM;
-use LocksyK\AuditTrailBundle\AuditableInterface;
+use LocksyK\AuditTrailBundle\AuditSubjectInterface;
 
 #[ORM\Entity]
-class Widget implements AuditableInterface
+class Widget implements AuditSubjectInterface
 {
     #[ORM\Id]
     #[ORM\Column]
@@ -27,4 +27,14 @@ class Widget implements AuditableInterface
 
     #[ORM\Column]
     public string $label = '';
+
+    public function getAuditSubjectId(): string
+    {
+        return (string) $this->id;
+    }
+
+    public function getAuditSubjectParts(): array
+    {
+        return ['label' => $this->label];
+    }
 }

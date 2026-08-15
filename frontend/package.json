@@ -1,0 +1,42 @@
+{
+  "name": "@locksyk/audit-trail-view",
+  "version": "0.1.0",
+  "description": "Presentation half of locksyk/audit-trail-bundle's recorder payload contract: value formatting, [old, new] transition rows and one-line summaries.",
+  "license": "GPL-2.0-only",
+  "author": "Kris Shannon <kris@shannon.id.au>",
+  "homepage": "https://github.com/LocksyK/audit-trail-bundle/tree/main/frontend",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LocksyK/audit-trail-bundle.git",
+    "directory": "frontend"
+  },
+  "keywords": [
+    "audit-trail-bundle",
+    "audit",
+    "audit-trail",
+    "history",
+    "changelog"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "files": [
+    "src",
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "vitest --run",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.10"
+  }
+}

@@ -33,11 +33,20 @@ class AuditLog implements AuditableInterface
     #[ORM\Column]
     public string $action = '';
 
-    #[ORM\Column]
-    public string $subjectLabel = '';
-
-    #[ORM\Column(type: 'json')]
     /** @var array<string, mixed> */
+    #[ORM\Column(type: 'json')]
+    public array $subjectParts = [];
+
+    /** The column the visibility extension filters on. */
+    #[ORM\Column]
+    public string $subjectType = '';
+
+    /** The column carve-outs match individual subjects by. */
+    #[ORM\Column]
+    public string $subjectId = '';
+
+    /** @var array<string, mixed> */
+    #[ORM\Column(type: 'json')]
     public array $payload = [];
 
     #[ORM\Column(nullable: true)]

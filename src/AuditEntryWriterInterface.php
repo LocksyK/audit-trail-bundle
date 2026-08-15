@@ -18,17 +18,29 @@ use Doctrine\ORM\EntityManagerInterface;
 
 /**
  * Application-supplied persistence of one audit record: build your
- * entry entity (actor, associations, verb naming) and persist it into
- * the given manager. Do not flush - the recorder flushes once, after
- * all pending records, inside a re-entrancy guard.
+ * entry entity (actor, associations) and persist it into
+ * the given manager. Do not flush - write() runs during the flush
+ * already in progress, and the recorder folds whatever you persist
+ * into it, so the entry commits (or rolls back) atomically with the
+ * change it describes.
+ *
+ * Two consequences of running before the INSERTs execute:
+ * - a created subject has no database-generated id yet; record ids
+ *   only for subjects with application-assigned identifiers (UUIDs),
+ *   or reference the subject by association and let Doctrine resolve
+ *   the key;
+ * - write() must only PERSIST NEW entities - mutating already-managed
+ *   ones here is not picked up (their changesets are already
+ *   computed).
  */
 interface AuditEntryWriterInterface
 {
     /**
      * @param 'created'|'updated'|'deleted'|string $action  provider-supplied
      *                                                      actions pass through verbatim
-     * @param array<string, mixed>                 $payload normalized changeset:
-     *                                                      plain values for created/deleted, [old, new] pairs for updates
+     * @param array<string, mixed>                 $payload normalized changeset: plain snapshot values for created,
+     *                                                      [old, new] pairs for updates, the subject reference
+     *                                                      ({id, type, parts}) for deleted
      */
     public function write(
         AuditableInterface $subject,

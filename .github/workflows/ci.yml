@@ -1,0 +1,62 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request: ~
+    # Pushes made with an integration token create no workflow events, so
+    # allow manual runs (e.g. for agent-pushed commits).
+    workflow_dispatch: ~
+
+jobs:
+    tests:
+        name: "Tests (PHP ${{ matrix.php }}, ${{ matrix.dependencies }} deps)"
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                # The bundle requires PHP >= 8.4 (native lazy objects in
+                # the test ORM setup), so one PHP, both dependency ends.
+                php: ['8.4']
+                dependencies: [highest, lowest]
+        steps:
+            - uses: actions/checkout@v7
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '${{ matrix.php }}'
+                  coverage: none
+            - uses: ramsey/composer-install@v4
+              with:
+                  dependency-versions: '${{ matrix.dependencies }}'
+            - run: vendor/bin/phpunit
+
+    frontend:
+        name: "Frontend view helpers (@locksyk/audit-trail-view)"
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: frontend
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: '22'
+                  cache: npm
+                  cache-dependency-path: frontend/package-lock.json
+            - run: npm ci
+            - run: npm run typecheck
+            - run: npm test
+            - run: npm run build
+
+    static-analysis:
+        name: Static analysis and coding standards
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.4'
+                  coverage: none
+            - uses: ramsey/composer-install@v4
+            - run: vendor/bin/phpstan analyse --no-progress
+            - run: vendor/bin/php-cs-fixer check --diff

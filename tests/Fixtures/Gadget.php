@@ -14,12 +14,14 @@ declare(strict_types=1);
 
 namespace LocksyK\AuditTrailBundle\Tests\Fixtures;
 
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
-use LocksyK\AuditTrailBundle\AuditableInterface;
 use LocksyK\AuditTrailBundle\AuditActionProviderInterface;
+use LocksyK\AuditTrailBundle\AuditSubjectInterface;
 
 #[ORM\Entity]
-class Gadget implements AuditableInterface, AuditActionProviderInterface
+class Gadget implements AuditSubjectInterface, AuditActionProviderInterface
 {
     #[ORM\Id]
     #[ORM\Column]
@@ -42,16 +44,35 @@ class Gadget implements AuditableInterface, AuditActionProviderInterface
     #[ORM\ManyToOne]
     public ?Widget $owner = null;
 
+    /**
+     * Owning-side many-to-many, captured by the recorder.
+     *
+     * @var Collection<int, Widget>
+     */
+    #[ORM\ManyToMany(targetEntity: Widget::class)]
+    public Collection $widgets;
+
     /** @var array{action: string, note: string|null}|null */
     public ?array $auditAction = null;
 
     public function __construct()
     {
         $this->builtAt = new \DateTimeImmutable('2026-08-02T10:00:00+10:00');
+        $this->widgets = new ArrayCollection();
     }
 
     public function getAuditAction(): ?array
     {
         return $this->auditAction;
+    }
+
+    public function getAuditSubjectId(): string
+    {
+        return (string) $this->id;
+    }
+
+    public function getAuditSubjectParts(): array
+    {
+        return ['name' => $this->name];
     }
 }
